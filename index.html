@@ -211,6 +211,30 @@
       to { transform: translateX(-50%); }
     }
 
+    #hero-bg, .hero-enter { animation: none; }
+    #home-hero.hero-ready #hero-bg { animation: heroImageIn 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    #home-hero.hero-ready .hero-enter { animation: heroCopyIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    #home-hero.hero-ready .hero-enter { animation-delay: var(--hero-delay, 0s); }
+    .hero-enter-1 { --hero-delay: 0.25s; }
+    .hero-enter-2 { --hero-delay: 0.4s; }
+    .hero-enter-3 { --hero-delay: 0.55s; }
+    .hero-enter-4 { --hero-delay: 0.7s; }
+    .hero-enter-5 { --hero-delay: 0.85s; }
+    @keyframes heroImageIn {
+      from { opacity: 0.35; filter: blur(8px); }
+      to { opacity: 1; filter: blur(0); }
+    }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(28px); filter: blur(7px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    .smoke-glow { animation: glowDrift 12s ease-in-out infinite alternate; }
+    #home-hero .smoke-glow + .smoke-glow { animation-delay: -6s; }
+    @keyframes glowDrift {
+      from { transform: translate3d(-12px, 8px, 0) scale(0.96); }
+      to { transform: translate3d(14px, -10px, 0) scale(1.05); }
+    }
+
     /* Ambient Smoky Glow */
     .smoke-glow {
       position: absolute;
@@ -219,6 +243,7 @@
       opacity: 0.14;
       pointer-events: none;
     }
+    .reveal-up { transition-delay: var(--reveal-delay, 0ms); }
 
     /* Palazzo-inspired draggable table carousel */
     #royal-table-showcase {
@@ -365,6 +390,18 @@
       border-color: rgba(198, 161, 91, 0.55);
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
     }
+    .magnetic { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal-up { opacity: 1; transform: none; clip-path: none; }
+    }
 
     /* Veg / Non-Veg Indicators */
     .badge-veg {
@@ -496,18 +533,18 @@
         <div id="table-drag-hint">Drag the table to turn it</div>
 
         <div class="relative z-10 text-center max-w-4xl mx-auto px-6 mt-0">
-          <p class="hero-kicker font-montserrat text-[11px] tracking-[0.42em] text-gold uppercase mb-5 reveal-up visible">Ahmedabad's Finest Multi-Cuisine Destination</p>
-          <h1 class="font-playfair text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal text-ivory leading-[1.08] mb-5 sm:mb-6 reveal-up visible">
+          <p class="hero-kicker font-montserrat text-[11px] tracking-[0.42em] text-gold uppercase mb-5 reveal-up visible hero-enter hero-enter-1">Ahmedabad's Finest Multi-Cuisine Destination</p>
+          <h1 class="font-playfair text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal text-ivory leading-[1.08] mb-5 sm:mb-6 reveal-up visible hero-enter hero-enter-2">
             Where Taste <span class="italic text-champagne">Meets</span> Luxury.
           </h1>
-          <p class="font-poppins text-sm sm:text-base text-ivory/75 max-w-2xl mx-auto leading-relaxed mb-10 reveal-up visible">
+          <p class="font-poppins text-sm sm:text-base text-ivory/75 max-w-2xl mx-auto leading-relaxed mb-10 reveal-up visible hero-enter hero-enter-3">
             The Royal Plate brings together authentic global flavours, premium ingredients and exceptional hospitality. Experience traditional Indian delicacies and international favourites in an elegant dining atmosphere.
           </p>
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 hero-enter hero-enter-4">
             <button onclick="navigate('menu')" class="btn-gold px-9 py-4 text-xs rounded-sm magnetic w-full sm:w-auto" data-cursor="EXPLORE">Explore Menu</button>
             <button onclick="navigate('reserve')" class="btn-outline-gold px-9 py-4 text-xs rounded-sm magnetic w-full sm:w-auto" data-cursor="RESERVE">Book a Table</button>
           </div>
-          <div class="hidden sm:flex mt-14 items-center justify-center gap-8 text-[11px] font-montserrat tracking-[0.22em] text-champagne/70 uppercase">
+          <div class="hidden sm:flex mt-14 items-center justify-center gap-8 text-[11px] font-montserrat tracking-[0.22em] text-champagne/70 uppercase hero-enter hero-enter-5">
             <span>Est. 2018</span><span class="w-1 h-1 rounded-full bg-gold"></span><span>11 AM – 11 PM</span><span class="w-1 h-1 rounded-full bg-gold"></span><span>22+ Signature Dishes</span>
           </div>
         </div>
@@ -744,8 +781,8 @@
     const categories = ['All', 'Indian', 'Italian', 'Chinese', 'Mexican', 'Desserts', 'Beverages'];
     window.addEventListener('load', () => {
       let pct = 0; const bar = document.getElementById('loader-bar'); const lbl = document.getElementById('loader-pct');
-      const timer = setInterval(() => { pct += 4; if (pct >= 100) { pct = 100; clearInterval(timer); setTimeout(() => document.getElementById('preloader').classList.add('done'), 250); setTimeout(() => document.getElementById('preloader').remove(), 1450); } bar.style.width = pct + '%'; lbl.textContent = pct + '%'; }, 30);
-      lucide.createIcons(); renderHomePopular(); renderCategoryTabs(); renderMenu(); renderGallery(); updateCartUI(); renderAccount(); initCharts(); initCursor(); initScrollEffects(); initRoyalTable();
+      const timer = setInterval(() => { pct += 4; if (pct >= 100) { pct = 100; clearInterval(timer); setTimeout(() => document.getElementById('preloader').classList.add('done'), 250); setTimeout(() => { document.getElementById('preloader').remove(); document.getElementById('home-hero').classList.add('hero-ready'); }, 1450); } bar.style.width = pct + '%'; lbl.textContent = pct + '%'; }, 30);
+      lucide.createIcons(); renderHomePopular(); renderCategoryTabs(); renderMenu(); renderGallery(); updateCartUI(); renderAccount(); initCharts(); initCursor(); initMagneticButtons(); initScrollEffects(); initRoyalTable();
     });
     function navigate(page) { document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active')); const t = document.getElementById('page-' + page); if (t) t.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); if (page === 'account') renderAccount(); }
     function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
@@ -767,6 +804,19 @@
     function subscribeNewsletter(e) { e.preventDefault(); e.target.reset(); toast('Subscribed to The Royal Plate Inner Circle!'); }
     function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 2600); }
     function initCursor() { const dot = document.getElementById('cursor-dot'), ring = document.getElementById('cursor-ring'), lbl = document.getElementById('cursor-label'); if (!dot || !ring) return; let mx = 0, my = 0, rx = 0, ry = 0; window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx + 'px'; dot.style.top = my + 'px'; }); (function loop() { rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(loop); })(); document.addEventListener('mouseover', e => { const el = e.target.closest('[data-cursor]'); if (el) { ring.classList.add('active'); lbl.textContent = el.dataset.cursor; } else ring.classList.remove('active'); }); }
+    function initMagneticButtons() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
+      document.querySelectorAll('.magnetic').forEach(button => {
+        button.addEventListener('pointermove', event => {
+          if (event.pointerType !== 'mouse') return;
+          const bounds = button.getBoundingClientRect();
+          const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 12;
+          const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 8;
+          button.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        });
+        button.addEventListener('pointerleave', () => { button.style.transform = ''; });
+      });
+    }
     function initRoyalTable() {
       const table = document.getElementById('royal-table-showcase');
       if (!table) return;
@@ -779,6 +829,7 @@
       let lastFrame = performance.now();
       let activeCourse = -1;
       let idleUntil = Date.now() + 2500;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const positionCourses = () => {
         table.style.setProperty('--orbit-radius', `${table.clientWidth * 0.35}px`);
@@ -788,7 +839,7 @@
       const animate = now => {
         const elapsed = Math.min(now - lastFrame, 50);
         lastFrame = now;
-        if (!dragging && Date.now() > idleUntil) targetRotation += elapsed * 0.004;
+        if (!reducedMotion && !dragging && Date.now() > idleUntil) targetRotation += elapsed * 0.004;
         rotation += (targetRotation - rotation) * (1 - Math.exp(-elapsed / 90));
         table.style.setProperty('--table-rotation', `${rotation}deg`);
 
@@ -826,7 +877,24 @@
       positionCourses();
       requestAnimationFrame(animate);
     }
-    function initScrollEffects() { window.addEventListener('scroll', () => { const s = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight; document.getElementById('scroll-progress').style.width = (s / (max || 1) * 100) + '%'; const h = document.getElementById('hero-bg'); if (h && s < 900) h.style.transform = `scale(1.06) translateY(${s * 0.18}px)`; }); const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }), { threshold: 0.12 }); document.querySelectorAll('.reveal-up').forEach(el => io.observe(el)); }
+    function initScrollEffects() {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.addEventListener('scroll', () => {
+        const s = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+        document.getElementById('scroll-progress').style.width = (s / (max || 1) * 100) + '%';
+        const h = document.getElementById('hero-bg');
+        if (!reducedMotion && h && s < 900) h.style.transform = `scale(1.06) translateY(${s * 0.18}px)`;
+      });
+      const io = new IntersectionObserver(entries => entries.forEach(en => {
+        if (en.isIntersecting) en.target.classList.add('visible');
+      }), { threshold: 0.12 });
+      document.querySelectorAll('.reveal-up').forEach(el => {
+        const siblings = Array.from(el.parentElement.children).filter(item => item.classList.contains('reveal-up'));
+        const index = siblings.indexOf(el);
+        el.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 90}ms`);
+        io.observe(el);
+      });
+    }
     function initCharts() { const r = document.getElementById('revenueChart'); if (r) new Chart(r, { type: 'line', data: { labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], datasets: [{ label: 'Revenue (₹)', data: [92000, 108000, 115000, 129000, 134000, 142800], borderColor: '#C6A15B', backgroundColor: 'rgba(198,161,91,0.12)', fill: true, tension: 0.4 }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#E8D9B8' } }, y: { ticks: { color: '#E8D9B8' } } } } }); const c = document.getElementById('cuisineChart'); if (c) new Chart(c, { type: 'doughnut', data: { labels: ['Indian', 'Italian', 'Chinese', 'Mexican', 'Desserts/Bev'], datasets: [{ data: [38, 22, 16, 14, 10], backgroundColor: ['#C6A15B', '#E8D9B8', '#8c6d33', '#4b3b1e', '#2e2618'], borderWidth: 0 }] }, options: { plugins: { legend: { labels: { color: '#E8D9B8' } } } } }); }
   </script>
 </body>
