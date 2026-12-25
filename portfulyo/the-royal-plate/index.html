@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Royal Plate — Where Taste Meets Luxury</title>
+  <meta name="description" content="The Royal Plate — Premium multi-cuisine restaurant in Ahmedabad, Gujarat. Indian, Italian, Chinese & Mexican fine dining." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#101010',
+            charcoal: '#1D1D1D',
+            gold: '#C6A15B',
+            champagne: '#E8D9B8',
+            ivory: '#F8F5EF',
+          },
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            playfair: ['Playfair Display', 'serif'],
+            poppins: ['Poppins', 'sans-serif'],
+            montserrat: ['Montserrat', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Icons & Charts -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-primary: #101010;
+      --bg-secondary: #1D1D1D;
+      --gold: #C6A15B;
+      --champagne: #E8D9B8;
+      --ivory: #F8F5EF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--ivory);
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #101010; }
+    ::-webkit-scrollbar-thumb { background: #C6A15B; border-radius: 3px; }
+
+    /* Scroll Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, #C6A15B, #E8D9B8, #C6A15B);
+      z-index: 9999;
+      transition: width 0.08s linear;
+    }
+
+    /* Custom Trailing Gold Cursor */
+    @media (pointer: fine) {
+      body { cursor: none; }
+      a, button, input, select, textarea, .interactive { cursor: none; }
+      #cursor-dot {
+        position: fixed; top: 0; left: 0;
+        width: 6px; height: 6px;
+        background: #C6A15B;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 10001;
+        transform: translate(-50%, -50%);
+      }
+      #cursor-ring {
+        position: fixed; top: 0; left: 0;
+        width: 38px; height: 38px;
+        border: 1px solid rgba(198, 161, 91, 0.65);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 10000;
+        transform: translate(-50%, -50%);
+        transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                    height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                    background-color 0.28s ease,
+                    border-color 0.28s ease;
+        display: flex; align-items: center; justify-content: center;
+      }
+      #cursor-ring.active {
+        width: 78px; height: 78px;
+        background: rgba(198, 161, 91, 0.14);
+        border-color: #E8D9B8;
+        backdrop-filter: blur(2px);
+      }
+      #cursor-label {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        color: #E8D9B8;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      #cursor-ring.active #cursor-label { opacity: 1; }
+    }
+
+    /* Split-Curtain Preloader */
+    #preloader {
+      position: fixed; inset: 0;
+      z-index: 10002;
+      display: flex;
+      pointer-events: all;
+    }
+    .curtain-panel {
+      width: 50%; height: 100%;
+      background: #0a0a0a;
+      transition: transform 1.1s cubic-bezier(0.77, 0, 0.175, 1);
+      border-right: 1px solid rgba(198,161,91,0.12);
+    }
+    #preloader.done .curtain-left { transform: translateX(-100%); }
+    #preloader.done .curtain-right { transform: translateX(100%); }
+    #preloader-center {
+      position: fixed; inset: 0;
+      z-index: 10003;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+    #preloader.done #preloader-center { opacity: 0; }
+
+    /* Gold Gradient Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #C6A15B 0%, #E8D9B8 50%, #C6A15B 100%);
+      background-size: 200% auto;
+      color: #101010;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: background-position 0.5s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+    }
+    .btn-gold:hover {
+      background-position: right center;
+      box-shadow: 0 0 28px rgba(198, 161, 91, 0.35);
+    }
+
+    .btn-outline-gold {
+      border: 1px solid rgba(198, 161, 91, 0.65);
+      color: #E8D9B8;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: all 0.35s ease;
+    }
+    .btn-outline-gold:hover {
+      background: rgba(198, 161, 91, 0.12);
+      border-color: #E8D9B8;
+      box-shadow: 0 0 20px rgba(198, 161, 91, 0.2);
+    }
+
+    /* Masked Editorial Reveal */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(36px);
+      clip-path: inset(0 0 18% 0);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                  clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* Page Transition */
+    .page-section {
+      display: none;
+      animation: pageEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .page-section.active { display: block; }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Infinite Marquee */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Ambient Smoky Glow */
+    .smoke-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.14;
+      pointer-events: none;
+    }
+
+    /* Palazzo-inspired draggable table carousel */
+    #royal-table-showcase {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      bottom: -24rem;
+      width: min(52rem, 78vw);
+      aspect-ratio: 1;
+      --table-rotation: -12deg;
+      --orbit-radius: 0px;
+      transform: translateX(-50%) rotate(var(--table-rotation));
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(198, 161, 91, 0.07), transparent 18%),
+        radial-gradient(circle at 50% 50%, #24170f 0 58%, #15100d 59% 68%, #090909 69% 100%);
+      box-shadow:
+        0 -2px 0 rgba(232, 217, 184, 0.14),
+        0 -35px 90px rgba(198, 161, 91, 0.08),
+        0 45px 110px rgba(0, 0, 0, 0.8);
+      touch-action: pan-y;
+      user-select: none;
+      cursor: grab;
+      will-change: transform;
+    }
+    #royal-table-showcase.dragging { cursor: grabbing; }
+    #royal-table-showcase::before {
+      content: '';
+      position: absolute;
+      inset: 7.5%;
+      border: 1px solid rgba(232, 217, 184, 0.08);
+      border-radius: 50%;
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.42);
+    }
+    .table-course {
+      position: absolute;
+      width: clamp(112px, 13vw, 170px);
+      aspect-ratio: 1;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(var(--course-angle)) translateY(calc(-1 * var(--orbit-radius)));
+    }
+    .table-course-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 11px;
+      background: #ede7da;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(255, 255, 255, 0.65),
+        inset 0 0 0 1px rgba(90, 74, 50, 0.12);
+      transform: rotate(calc(-1 * var(--table-rotation)));
+    }
+    .table-course:nth-child(odd) .table-course-inner {
+      background: #20140f;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(198, 161, 91, 0.5);
+    }
+    .table-course img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      object-fit: cover;
+      filter: saturate(0.9) contrast(1.04);
+      pointer-events: none;
+    }
+    .table-course-name {
+      position: absolute;
+      left: 50%;
+      bottom: -28px;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 220px;
+      color: #E8D9B8;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-align: center;
+      text-shadow: 0 2px 8px #000;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      transform: translateX(-50%) rotate(calc(-1 * var(--table-rotation)));
+    }
+    .table-course.active .table-course-name { opacity: 1; }
+    #table-drag-hint {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%);
+      color: rgba(248, 245, 239, 0.62);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #table-drag-hint::before,
+    #table-drag-hint::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 1px;
+      margin: 0 10px 3px;
+      background: rgba(198, 161, 91, 0.55);
+    }
+
+    @media (max-width: 767px) {
+      #home-hero {
+        min-height: 900px;
+        align-items: flex-start;
+        justify-content: flex-start;
+        padding-top: 48px;
+      }
+      #royal-table-showcase {
+        bottom: -16rem;
+        width: 32rem;
+      }
+      #home-hero .hero-kicker { letter-spacing: 0.2em; }
+      .table-course { width: 96px; }
+      #table-drag-hint { bottom: 0.75rem; }
+    }
+    @media (min-width: 768px) {
+      #home-hero { min-height: max(100vh, 960px); }
+      #royal-table-showcase { bottom: -25rem; }
+      #home-hero > .relative.z-10 { transform: translateY(-180px); }
+    }
+
+    /* Luxury Card Hover */
+    .royal-card {
+      background: #161616;
+      border: 1px solid rgba(198, 161, 91, 0.16);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+    }
+    .royal-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(198, 161, 91, 0.55);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Veg / Non-Veg Indicators */
+    .badge-veg {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; border: 1px solid #22c55e; border-radius: 2px;
+    }
+    .badge-veg::after {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
+    }
+    .badge-nonveg {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; border: 1px solid #ef4444; border-radius: 2px;
+    }
+    .badge-nonveg::after {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+  <div id="cursor-dot" class="hidden md:block"></div>
+  <div id="cursor-ring" class="hidden md:flex"><span id="cursor-label">VIEW</span></div>
+
+  <div id="preloader">
+    <div class="curtain-panel curtain-left"></div>
+    <div class="curtain-panel curtain-right"></div>
+    <div id="preloader-center">
+      <div class="w-20 h-20 rounded-full border border-gold/60 flex items-center justify-center mb-5 relative">
+        <span class="font-cinzel text-2xl tracking-[0.2em] text-champagne">TRP</span>
+      </div>
+      <p class="font-cinzel text-xs tracking-[0.45em] text-gold uppercase mb-3">The Royal Plate</p>
+      <div class="w-48 h-[1px] bg-white/10 overflow-hidden mb-2">
+        <div id="loader-bar" class="h-full bg-gold transition-all duration-150" style="width:0%"></div>
+      </div>
+      <span id="loader-pct" class="font-montserrat text-[10px] tracking-[0.3em] text-champagne/70">0%</span>
+    </div>
+  </div>
+
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 bg-obsidian/70 backdrop-blur-md border-b border-gold/15">
+    <div class="max-w-7xl mx-auto px-5 md:px-10 h-20 flex items-center justify-between">
+      <button onclick="navigate('home')" class="flex items-center gap-3 group" data-cursor="HOME">
+        <div class="w-10 h-10 rounded-full border border-gold/60 flex items-center justify-center group-hover:border-champagne transition">
+          <span class="font-cinzel text-sm text-gold tracking-widest">TRP</span>
+        </div>
+        <div class="text-left">
+          <div class="font-cinzel text-base md:text-lg tracking-[0.2em] text-ivory leading-none">THE ROYAL PLATE</div>
+          <div class="font-montserrat text-[9px] tracking-[0.32em] text-gold uppercase mt-1">Ahmedabad • Est. 2018</div>
+        </div>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-7 font-montserrat text-[11px] tracking-[0.18em] uppercase text-champagne/80">
+        <button onclick="navigate('home')" class="nav-link hover:text-gold transition">Home</button>
+        <button onclick="navigate('about')" class="nav-link hover:text-gold transition">About</button>
+        <button onclick="navigate('menu')" class="nav-link hover:text-gold transition">Menu</button>
+        <button onclick="navigate('gallery')" class="nav-link hover:text-gold transition">Gallery</button>
+        <button onclick="navigate('chefs')" class="nav-link hover:text-gold transition">Chefs</button>
+        <button onclick="navigate('offers')" class="nav-link hover:text-gold transition">Offers</button>
+        <button onclick="navigate('contact')" class="nav-link hover:text-gold transition">Contact</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="navigate('account')" class="hidden sm:flex items-center justify-center w-9 h-9 rounded-full border border-gold/30 hover:border-gold text-champagne transition" title="My Account">
+          <i data-lucide="user" class="w-4 h-4"></i>
+        </button>
+        <button onclick="navigate('admin')" class="hidden sm:flex items-center justify-center w-9 h-9 rounded-full border border-gold/30 hover:border-gold text-gold transition" title="Admin Dashboard">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleCart(true)" class="relative flex items-center justify-center w-9 h-9 rounded-full border border-gold/40 hover:border-gold text-champagne transition" data-cursor="CART">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span id="cart-count" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gold text-obsidian font-montserrat text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="navigate('reserve')" class="hidden md:inline-block btn-gold text-[10px] px-5 py-2.5 rounded-sm magnetic" data-cursor="BOOK">
+          Book a Table
+        </button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden w-9 h-9 flex items-center justify-center text-champagne border border-gold/30 rounded-sm">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-charcoal border-b border-gold/20 px-6 py-5 space-y-3 font-montserrat text-xs tracking-[0.2em] uppercase">
+      <button onclick="navigate('home');toggleMobileMenu()" class="block w-full text-left py-2 text-champagne hover:text-gold">Home</button>
+      <button onclick="navigate('about');toggleMobileMenu()" class="block w-full text-left py-2 text-champagne hover:text-gold">About Us</button>
+      <button onclick="navigate('menu');toggleMobileMenu()" class="block w-full text-left py-2 text-champagne hover:text-gold">Our Menu</button>
+      <button onclick="navigate('gallery');toggleMobileMenu()" class="block w-full text-left py-2 text-champagne hover:text-gold">Gallery</button>
+      <button onclick="navigate('chefs');toggleMobileMenu()" class="block w-full text-left py-2 text-champagne hover:text-gold">Our Chefs</button>
+      <button onclick="navigate('offers');toggleMobileMenu()" class="block w-full text-left py-2 text-champagne hover:text-gold">Special Offers</button>
+      <button onclick="navigate('reserve');toggleMobileMenu()" class="block w-full text-left py-2 text-gold font-semibold">Book a Table</button>
+      <button onclick="navigate('account');toggleMobileMenu()" class="block w-full text-left py-2 text-champagne hover:text-gold">My Account</button>
+      <button onclick="navigate('admin');toggleMobileMenu()" class="block w-full text-left py-2 text-gold/90">Admin Dashboard</button>
+      <button onclick="navigate('contact');toggleMobileMenu()" class="block w-full text-left py-2 text-champagne hover:text-gold">Contact Us</button>
+    </div>
+  </header>
+
+  <main class="pt-20 min-h-screen relative">
+    <section id="page-home" class="page-section active">
+      <div id="home-hero" class="relative min-h-[92vh] flex items-center justify-center overflow-hidden">
+        <img id="hero-bg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=80" alt="The Royal Plate Fine Dining" class="absolute inset-0 w-full h-full object-cover scale-105 transition-transform duration-300" />
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-obsidian/55 to-obsidian"></div>
+        <div class="smoke-glow w-96 h-96 bg-gold -top-10 left-10"></div>
+        <div class="smoke-glow w-80 h-80 bg-champagne bottom-10 right-10"></div>
+
+        <div id="royal-table-showcase" data-cursor="DRAG" aria-label="Drag the royal table to explore signature courses">
+          <div class="table-course" data-index="0">
+            <div class="table-course-inner"><img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=500&q=80" alt="Paneer Tikka" /></div>
+            <span class="table-course-name">Paneer Tikka</span>
+          </div>
+          <div class="table-course" data-index="1">
+            <div class="table-course-inner"><img src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=500&q=80" alt="Butter Chicken" /></div>
+            <span class="table-course-name">Butter Chicken</span>
+          </div>
+          <div class="table-course" data-index="2">
+            <div class="table-course-inner"><img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=500&q=80" alt="Chicken Biryani" /></div>
+            <span class="table-course-name">Chicken Biryani</span>
+          </div>
+          <div class="table-course" data-index="3">
+            <div class="table-course-inner"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=500&q=80" alt="Margherita Pizza" /></div>
+            <span class="table-course-name">Margherita Pizza</span>
+          </div>
+          <div class="table-course" data-index="4">
+            <div class="table-course-inner"><img src="https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=500&q=80" alt="Classic Lasagna" /></div>
+            <span class="table-course-name">Classic Lasagna</span>
+          </div>
+          <div class="table-course" data-index="5">
+            <div class="table-course-inner"><img src="https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=500&q=80" alt="Loaded Nachos" /></div>
+            <span class="table-course-name">Loaded Nachos</span>
+          </div>
+        </div>
+        <div id="table-drag-hint">Drag the table to turn it</div>
+
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-6 mt-0">
+          <p class="hero-kicker font-montserrat text-[11px] tracking-[0.42em] text-gold uppercase mb-5 reveal-up visible">Ahmedabad's Finest Multi-Cuisine Destination</p>
+          <h1 class="font-playfair text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal text-ivory leading-[1.08] mb-5 sm:mb-6 reveal-up visible">
+            Where Taste <span class="italic text-champagne">Meets</span> Luxury.
+          </h1>
+          <p class="font-poppins text-sm sm:text-base text-ivory/75 max-w-2xl mx-auto leading-relaxed mb-10 reveal-up visible">
+            The Royal Plate brings together authentic global flavours, premium ingredients and exceptional hospitality. Experience traditional Indian delicacies and international favourites in an elegant dining atmosphere.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="navigate('menu')" class="btn-gold px-9 py-4 text-xs rounded-sm magnetic w-full sm:w-auto" data-cursor="EXPLORE">Explore Menu</button>
+            <button onclick="navigate('reserve')" class="btn-outline-gold px-9 py-4 text-xs rounded-sm magnetic w-full sm:w-auto" data-cursor="RESERVE">Book a Table</button>
+          </div>
+          <div class="hidden sm:flex mt-14 items-center justify-center gap-8 text-[11px] font-montserrat tracking-[0.22em] text-champagne/70 uppercase">
+            <span>Est. 2018</span><span class="w-1 h-1 rounded-full bg-gold"></span><span>11 AM – 11 PM</span><span class="w-1 h-1 rounded-full bg-gold"></span><span>22+ Signature Dishes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="marquee-wrap border-y border-gold/20 bg-charcoal/80 py-4 overflow-hidden">
+        <div class="marquee-track font-cinzel text-xs tracking-[0.35em] text-champagne uppercase">
+          <span class="mx-8">Indian Heritage</span><span class="text-gold">✦</span>
+          <span class="mx-8">Italian Artisanal</span><span class="text-gold">✦</span>
+          <span class="mx-8">Wok-Fired Chinese</span><span class="text-gold">✦</span>
+          <span class="mx-8">Mexican Cantina</span><span class="text-gold">✦</span>
+          <span class="mx-8">Decadent Desserts</span><span class="text-gold">✦</span>
+          <span class="mx-8">Craft Beverages</span><span class="text-gold">✦</span>
+          <span class="mx-8">Indian Heritage</span><span class="text-gold">✦</span>
+          <span class="mx-8">Italian Artisanal</span><span class="text-gold">✦</span>
+          <span class="mx-8">Wok-Fired Chinese</span><span class="text-gold">✦</span>
+          <span class="mx-8">Mexican Cantina</span><span class="text-gold">✦</span>
+          <span class="mx-8">Decadent Desserts</span><span class="text-gold">✦</span>
+          <span class="mx-8">Craft Beverages</span><span class="text-gold">✦</span>
+        </div>
+      </div>
+
+      <section class="max-w-7xl mx-auto px-6 py-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal-up">
+          <div>
+            <p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Signature Selections</p>
+            <h2 class="font-playfair text-4xl md:text-5xl text-ivory">Popular <span class="italic text-champagne">Dishes</span></h2>
+          </div>
+          <button onclick="navigate('menu')" class="btn-outline-gold px-6 py-3 text-[11px] rounded-sm self-start">View Full Menu</button>
+        </div>
+        <div id="home-popular-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+      </section>
+
+      <section class="bg-charcoal/60 border-y border-gold/15 py-24">
+        <div class="max-w-7xl mx-auto px-6">
+          <div class="text-center max-w-2xl mx-auto mb-16 reveal-up">
+            <p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">The Royal Standard</p>
+            <h2 class="font-playfair text-4xl md:text-5xl text-ivory">Why Choose <span class="italic text-champagne">Us</span></h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="royal-card p-8 rounded-sm reveal-up"><i data-lucide="sparkles" class="w-8 h-8 text-gold mb-5"></i><h3 class="font-cinzel text-lg text-ivory mb-3">Global Cuisines</h3><p class="text-sm text-ivory/65 leading-relaxed">Authentic Indian, Italian, Chinese & Mexican kitchens under one opulent roof.</p></div>
+            <div class="royal-card p-8 rounded-sm reveal-up"><i data-lucide="award" class="w-8 h-8 text-gold mb-5"></i><h3 class="font-cinzel text-lg text-ivory mb-3">Master Chefs</h3><p class="text-sm text-ivory/65 leading-relaxed">Led by culinary veterans crafting every sauce, spice blend and pasta fresh daily.</p></div>
+            <div class="royal-card p-8 rounded-sm reveal-up"><i data-lucide="wine" class="w-8 h-8 text-gold mb-5"></i><h3 class="font-cinzel text-lg text-ivory mb-3">Velvet Ambience</h3><p class="text-sm text-ivory/65 leading-relaxed">Candlelit black marble tables, antique brass accents and intimate lounge seating.</p></div>
+            <div class="royal-card p-8 rounded-sm reveal-up"><i data-lucide="truck" class="w-8 h-8 text-gold mb-5"></i><h3 class="font-cinzel text-lg text-ivory mb-3">Royal Delivery</h3><p class="text-sm text-ivory/65 leading-relaxed">Insulated fine-dining packaging across Ahmedabad with live order tracking.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-6 py-24 grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div class="royal-card p-10 md:p-14 rounded-sm flex flex-col justify-between reveal-up">
+          <div><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Private Dining</p><h2 class="font-playfair text-4xl text-ivory mb-4">Reserve Your Evening</h2><p class="text-sm text-ivory/70 mb-8 leading-relaxed">From candlelit dinners to family celebrations, book your preferred indoor or outdoor table with instant confirmation.</p></div>
+          <button onclick="navigate('reserve')" class="btn-gold px-8 py-4 text-xs rounded-sm self-start magnetic">Book a Table</button>
+        </div>
+        <div class="royal-card p-10 md:p-14 rounded-sm flex flex-col justify-between reveal-up">
+          <div><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">The Inner Circle</p><h2 class="font-playfair text-4xl text-ivory mb-4">Seasonal Tasting Invites</h2><p class="text-sm text-ivory/70 mb-8 leading-relaxed">Subscribe for exclusive chef's table previews, festive menus and members-only coupon codes.</p></div>
+          <form onsubmit="subscribeNewsletter(event)" class="flex flex-col sm:flex-row gap-3">
+            <input type="email" required placeholder="Enter your email address" class="flex-1 bg-obsidian border border-gold/30 px-4 py-3.5 text-sm text-ivory focus:outline-none focus:border-gold rounded-sm" />
+            <button type="submit" class="btn-outline-gold px-7 py-3.5 text-xs rounded-sm">Subscribe</button>
+          </form>
+        </div>
+      </section>
+    </section>
+
+    <section id="page-about" class="page-section max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Our Heritage • Est. 2018</p>
+        <h2 class="font-playfair text-5xl text-ivory mb-6">Crafted for the <span class="italic text-champagne">Discerning</span> Palate</h2>
+        <p class="text-ivory/70 leading-relaxed">Founded in Ahmedabad in 2018 (demo portfolio brand), The Royal Plate reimagines multi-cuisine dining as a theatrical, sensory experience. Every plate balances heirloom spices with contemporary global technique.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="royal-card p-10 rounded-sm"><div class="font-cinzel text-4xl text-gold mb-2">7+</div><div class="font-montserrat text-xs tracking-widest uppercase text-champagne">Years of Excellence</div></div>
+        <div class="royal-card p-10 rounded-sm"><div class="font-cinzel text-4xl text-gold mb-2">22</div><div class="font-montserrat text-xs tracking-widest uppercase text-champagne">Signature Dishes</div></div>
+        <div class="royal-card p-10 rounded-sm"><div class="font-cinzel text-4xl text-gold mb-2">4.9★</div><div class="font-montserrat text-xs tracking-widest uppercase text-champagne">Demo Guest Rating</div></div>
+      </div>
+    </section>
+
+    <section id="page-menu" class="page-section max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Culinary Collection</p>
+        <h2 class="font-playfair text-5xl text-ivory mb-4">Our <span class="italic text-champagne">Menu</span></h2>
+        <p class="text-sm text-ivory/65">All prices are demo INR prices inclusive of culinary craftsmanship. Customise spice levels & add-ons before adding to cart.</p>
+      </div>
+      <div class="royal-card p-5 rounded-sm mb-10 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+        <div id="category-tabs" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-wrap gap-3 items-center">
+          <input id="menu-search" type="text" placeholder="Search dishes..." oninput="renderMenu()" class="bg-obsidian border border-gold/25 px-4 py-2 text-xs text-ivory rounded-sm focus:outline-none focus:border-gold w-44" />
+          <select id="menu-diet" onchange="renderMenu()" class="bg-obsidian border border-gold/25 px-3 py-2 text-xs text-ivory rounded-sm focus:outline-none focus:border-gold">
+            <option value="all">All Diets</option><option value="veg">Veg Only</option><option value="nonveg">Non-Veg Only</option>
+          </select>
+          <select id="menu-sort" onchange="renderMenu()" class="bg-obsidian border border-gold/25 px-3 py-2 text-xs text-ivory rounded-sm focus:outline-none focus:border-gold">
+            <option value="featured">Featured</option><option value="low">Price: Low → High</option><option value="high">Price: High → Low</option>
+          </select>
+        </div>
+      </div>
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <section id="page-gallery" class="page-section max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center mb-14"><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Visual Chronicle</p><h2 class="font-playfair text-5xl text-ivory">Food & <span class="italic text-champagne">Ambience</span></h2></div>
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <section id="page-chefs" class="page-section max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center mb-14"><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Culinary Maestros</p><h2 class="font-playfair text-5xl text-ivory">Our <span class="italic text-champagne">Chefs</span></h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="royal-card overflow-hidden rounded-sm"><img src="https://images.unsplash.com/photo-1583394293214-28ded15ee548?auto=format&fit=crop&w=800&q=80" alt="Chef Arjun Malhotra" class="w-full h-80 object-cover" /><div class="p-6"><h3 class="font-cinzel text-xl text-ivory">Chef Arjun Malhotra</h3><p class="text-xs font-montserrat tracking-widest text-gold uppercase mt-1 mb-3">Executive Chef • Indian</p><p class="text-sm text-ivory/65">16 years perfecting slow-cooked gravies, tandoori marinades and royal biryanis.</p></div></div>
+        <div class="royal-card overflow-hidden rounded-sm"><img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=800&q=80" alt="Chef Marco Bellini" class="w-full h-80 object-cover" /><div class="p-6"><h3 class="font-cinzel text-xl text-ivory">Chef Marco Bellini</h3><p class="text-xs font-montserrat tracking-widest text-gold uppercase mt-1 mb-3">Head of Italian Kitchen</p><p class="text-sm text-ivory/65">Specialist in Neapolitan sourdough pizzas, handmade pastas and baked lasagna.</p></div></div>
+        <div class="royal-card overflow-hidden rounded-sm"><img src="https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?auto=format&fit=crop&w=800&q=80" alt="Chef Mei Lin" class="w-full h-80 object-cover" /><div class="p-6"><h3 class="font-cinzel text-xl text-ivory">Chef Mei Lin</h3><p class="text-xs font-montserrat tracking-widest text-gold uppercase mt-1 mb-3">Pan-Asian & Cantina Lead</p><p class="text-sm text-ivory/65">Brings high-flame wok precision alongside bold, vibrant Mexican street flavours.</p></div></div>
+      </div>
+    </section>
+
+    <section id="page-offers" class="page-section max-w-5xl mx-auto px-6 py-20">
+      <div class="text-center mb-14"><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Demo Promotions</p><h2 class="font-playfair text-5xl text-ivory">Special <span class="italic text-champagne">Offers</span></h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="royal-card p-8 rounded-sm border-dashed border-gold/50"><span class="font-montserrat text-[10px] tracking-[0.3em] text-gold uppercase">First Order</span><h3 class="font-cinzel text-3xl text-ivory mt-2 mb-2">ROYAL20</h3><p class="text-sm text-ivory/65 mb-6">Get 20% off your online ordering subtotal on orders above ₹500.</p><button onclick="copyCoupon('ROYAL20')" class="btn-outline-gold px-6 py-2.5 text-[11px] rounded-sm">Copy Coupon Code</button></div>
+        <div class="royal-card p-8 rounded-sm border-dashed border-gold/50"><span class="font-montserrat text-[10px] tracking-[0.3em] text-gold uppercase">Flat Discount</span><h3 class="font-cinzel text-3xl text-ivory mt-2 mb-2">LUXE150</h3><p class="text-sm text-ivory/65 mb-6">Enjoy flat ₹150 off on celebratory family feasts above ₹1,200.</p><button onclick="copyCoupon('LUXE150')" class="btn-outline-gold px-6 py-2.5 text-[11px] rounded-sm">Copy Coupon Code</button></div>
+      </div>
+    </section>
+
+    <section id="page-reserve" class="page-section max-w-4xl mx-auto px-6 py-20">
+      <div class="text-center mb-12"><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Instant Availability Check</p><h2 class="font-playfair text-5xl text-ivory">Table <span class="italic text-champagne">Reservation</span></h2></div>
+      <form onsubmit="submitReservation(event)" class="royal-card p-8 md:p-12 rounded-sm space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div><label class="block text-[11px] font-montserrat tracking-widest uppercase text-champagne mb-2">Full Name</label><input name="name" required class="w-full bg-obsidian border border-gold/30 px-4 py-3 text-sm text-ivory rounded-sm focus:border-gold focus:outline-none" /></div>
+          <div><label class="block text-[11px] font-montserrat tracking-widest uppercase text-champagne mb-2">Email</label><input name="email" type="email" required class="w-full bg-obsidian border border-gold/30 px-4 py-3 text-sm text-ivory rounded-sm focus:border-gold focus:outline-none" /></div>
+          <div><label class="block text-[11px] font-montserrat tracking-widest uppercase text-champagne mb-2">Phone</label><input name="phone" required placeholder="+91 98765 43210" class="w-full bg-obsidian border border-gold/30 px-4 py-3 text-sm text-ivory rounded-sm focus:border-gold focus:outline-none" /></div>
+          <div><label class="block text-[11px] font-montserrat tracking-widest uppercase text-champagne mb-2">Guests</label><select name="guests" class="w-full bg-obsidian border border-gold/30 px-4 py-3 text-sm text-ivory rounded-sm"><option>2 Guests</option><option>4 Guests</option><option>6 Guests</option><option>8 Guests (Private)</option></select></div>
+          <div><label class="block text-[11px] font-montserrat tracking-widest uppercase text-champagne mb-2">Date</label><input name="date" type="date" required class="w-full bg-obsidian border border-gold/30 px-4 py-3 text-sm text-ivory rounded-sm" /></div>
+          <div><label class="block text-[11px] font-montserrat tracking-widest uppercase text-champagne mb-2">Time Slot</label><select name="time" class="w-full bg-obsidian border border-gold/30 px-4 py-3 text-sm text-ivory rounded-sm"><option>12:30 PM</option><option>2:00 PM</option><option>7:00 PM</option><option>8:30 PM</option><option>9:45 PM</option></select></div>
+        </div>
+        <div><label class="block text-[11px] font-montserrat tracking-widest uppercase text-champagne mb-2">Seating Preference</label>
+          <div class="flex gap-6 text-sm text-ivory/80"><label class="flex items-center gap-2"><input type="radio" name="seating" value="Indoor Lounge" checked /> Indoor Lounge</label><label class="flex items-center gap-2"><input type="radio" name="seating" value="Outdoor Terrace" /> Outdoor Terrace</label></div>
+        </div>
+        <div><label class="block text-[11px] font-montserrat tracking-widest uppercase text-champagne mb-2">Special Requests</label><textarea name="notes" rows="3" placeholder="Birthday, anniversary, dietary preferences..." class="w-full bg-obsidian border border-gold/30 px-4 py-3 text-sm text-ivory rounded-sm"></textarea></div>
+        <button type="submit" class="btn-gold w-full py-4 text-xs rounded-sm magnetic">Confirm Reservation</button>
+      </form>
+    </section>
+
+    <section id="page-account" class="page-section max-w-5xl mx-auto px-6 py-20">
+      <div class="text-center mb-12"><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Member Portal</p><h2 class="font-playfair text-5xl text-ivory">My <span class="italic text-champagne">Account</span></h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="royal-card p-8 rounded-sm"><h3 class="font-cinzel text-xl text-gold mb-4">Order History</h3><div id="account-orders" class="space-y-3 text-sm text-ivory/75"></div></div>
+        <div class="royal-card p-8 rounded-sm"><h3 class="font-cinzel text-xl text-gold mb-4">Reservation History</h3><div id="account-reservations" class="space-y-3 text-sm text-ivory/75"></div></div>
+      </div>
+    </section>
+
+    <section id="page-contact" class="page-section max-w-6xl mx-auto px-6 py-20">
+      <div class="text-center mb-14"><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-3">Get In Touch</p><h2 class="font-playfair text-5xl text-ivory">Contact <span class="italic text-champagne">Us</span></h2></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div class="royal-card p-10 rounded-sm space-y-6">
+          <div><h4 class="font-cinzel text-gold text-sm uppercase tracking-widest mb-1">Location</h4><p class="text-ivory/80 text-sm">SG Highway, Bodakdev, Ahmedabad, Gujarat, India (Demo Address)</p></div>
+          <div><h4 class="font-cinzel text-gold text-sm uppercase tracking-widest mb-1">Opening Hours</h4><p class="text-ivory/80 text-sm">Monday – Sunday: 11:00 AM – 11:00 PM</p></div>
+          <div><h4 class="font-cinzel text-gold text-sm uppercase tracking-widest mb-1">Email & Phone</h4><p class="text-ivory/80 text-sm">hello@theroyalplate.example • +91 98765 00000 (Demo)</p></div>
+          <a href="https://wa.me/919876500000" target="_blank" class="inline-flex items-center gap-2 btn-outline-gold px-6 py-3 text-xs rounded-sm"><i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Concierge</a>
+        </div>
+        <div class="royal-card overflow-hidden rounded-sm min-h-[340px]">
+          <iframe src="https://maps.google.com/maps?q=Ahmedabad,Gujarat&t=&z=12&ie=UTF8&iwloc=&output=embed" class="w-full h-full min-h-[340px] border-0 grayscale contrast-125 invert opacity-80"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-admin" class="page-section max-w-7xl mx-auto px-6 py-20">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+        <div><p class="font-montserrat text-[11px] tracking-[0.35em] text-gold uppercase mb-1">Protected Console • Demo Mode</p><h2 class="font-playfair text-4xl text-ivory">Admin <span class="italic text-champagne">Dashboard</span></h2></div>
+        <span class="px-4 py-2 border border-gold/40 text-xs font-montserrat tracking-widest text-gold uppercase rounded-sm">Role: Super Admin</span>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+        <div class="royal-card p-6 rounded-sm"><div class="text-[11px] font-montserrat tracking-widest text-champagne/70 uppercase">Total Revenue</div><div id="adm-rev" class="font-cinzel text-3xl text-gold mt-2">₹1,42,800</div></div>
+        <div class="royal-card p-6 rounded-sm"><div class="text-[11px] font-montserrat tracking-widest text-champagne/70 uppercase">Total Orders</div><div id="adm-orders" class="font-cinzel text-3xl text-ivory mt-2">128</div></div>
+        <div class="royal-card p-6 rounded-sm"><div class="text-[11px] font-montserrat tracking-widest text-champagne/70 uppercase">Reservations</div><div id="adm-res" class="font-cinzel text-3xl text-ivory mt-2">42</div></div>
+        <div class="royal-card p-6 rounded-sm"><div class="text-[11px] font-montserrat tracking-widest text-champagne/70 uppercase">Menu Items</div><div id="adm-items" class="font-cinzel text-3xl text-ivory mt-2">22</div></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+        <div class="royal-card p-6 rounded-sm"><h3 class="font-cinzel text-lg text-champagne mb-4">Monthly Revenue (₹)</h3><canvas id="revenueChart" height="190"></canvas></div>
+        <div class="royal-card p-6 rounded-sm"><h3 class="font-cinzel text-lg text-champagne mb-4">Popular Cuisines</h3><canvas id="cuisineChart" height="190"></canvas></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-black/70 z-50 hidden backdrop-blur-sm"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-charcoal border-l border-gold/25 z-50 transform translate-x-full transition-transform duration-500 flex flex-col">
+    <div class="p-6 border-b border-gold/20 flex items-center justify-between"><h3 class="font-cinzel text-xl text-ivory tracking-wider">Your Order</h3><button onclick="toggleCart(false)" class="text-champagne hover:text-gold"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    <div class="p-6 border-t border-gold/20 bg-obsidian/60 space-y-3">
+      <div class="flex gap-2">
+        <input id="coupon-input" type="text" placeholder="Coupon (ROYAL20 / LUXE150)" class="flex-1 bg-charcoal border border-gold/30 px-3 py-2 text-xs text-ivory rounded-sm uppercase" />
+        <button onclick="applyCoupon()" class="btn-outline-gold px-4 py-2 text-[10px] rounded-sm">Apply</button>
+      </div>
+      <div class="text-xs space-y-1 text-ivory/75">
+        <div class="flex justify-between"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+        <div class="flex justify-between"><span>Discount</span><span id="cart-discount" class="text-green-400">-₹0</span></div>
+        <div class="flex justify-between"><span>GST (5%)</span><span id="cart-tax">₹0</span></div>
+        <div class="flex justify-between text-base font-cinzel text-gold pt-2 border-t border-gold/15"><span>Total</span><span id="cart-total">₹0</span></div>
+      </div>
+      <button onclick="simulatedCheckout()" class="btn-gold w-full py-3.5 text-xs rounded-sm">Checkout (Razorpay Test Mode)</button>
+      <p class="text-[10px] text-center text-ivory/45">Simulated payment — no real card/UPI charged.</p>
+    </div>
+  </aside>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-charcoal border border-gold/60 text-champagne px-6 py-3 rounded-sm font-montserrat text-xs tracking-wider shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <footer class="border-t border-gold/20 bg-obsidian py-14 text-center px-6">
+    <div class="font-cinzel text-2xl tracking-[0.25em] text-ivory mb-2">THE ROYAL PLATE</div>
+    <p class="font-playfair italic text-champagne text-sm mb-6">"Where Taste Meets Luxury."</p>
+    <p class="text-[11px] font-montserrat tracking-widest text-ivory/40 uppercase">© 2026 The Royal Plate • Portfolio Demo • Ahmedabad, Gujarat</p>
+  </footer>
+
+  <script>
+    const MENU = [
+      { id: 1, name: 'Paneer Tikka', cat: 'Indian', price: 299, veg: true, popular: true, img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80', desc: 'Char-grilled cottage cheese marinated in smoky Kashmiri chilli & hung curd.' },
+      { id: 2, name: 'Butter Chicken', cat: 'Indian', price: 399, veg: false, popular: true, img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=80', desc: 'Tandoor-roasted chicken simmered in velvety tomato, butter and fenugreek gravy.' },
+      { id: 3, name: 'Chicken Biryani', cat: 'Indian', price: 349, veg: false, popular: true, img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80', desc: 'Saffron-infused long-grain basmati layered with spiced tender chicken.' },
+      { id: 4, name: 'Dal Makhani', cat: 'Indian', price: 279, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80', desc: 'Slow-cooked black lentils finished overnight with white butter and cream.' },
+      { id: 5, name: 'Paneer Lababdar', cat: 'Indian', price: 319, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=80', desc: 'Rich cashew-tomato gravy with grated paneer and roasted whole spices.' },
+      { id: 6, name: 'Tandoori Chicken', cat: 'Indian', price: 449, veg: false, popular: false, img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=800&q=80', desc: 'Classic clay-oven half chicken with mint chutney and pickled onions.' },
+      { id: 7, name: 'Margherita Pizza', cat: 'Italian', price: 349, veg: true, popular: true, img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80', desc: 'Wood-fired crust topped with San Marzano tomatoes, mozzarella and basil.' },
+      { id: 8, name: 'Alfredo Pasta', cat: 'Italian', price: 329, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=80', desc: 'Penne tossed in creamy aged parmesan sauce with roasted garlic.' },
+      { id: 9, name: 'Classic Lasagna', cat: 'Italian', price: 399, veg: true, popular: true, img: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=80', desc: 'Layered pasta sheets baked with herbed ragu, béchamel and golden cheese.' },
+      { id: 10, name: 'Spaghetti Aglio Olio', cat: 'Italian', price: 299, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=800&q=80', desc: 'Al dente spaghetti emulsified with extra-virgin olive oil, garlic and chilli flakes.' },
+      { id: 11, name: 'Hakka Noodles', cat: 'Chinese', price: 229, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=800&q=80', desc: 'Wok-tossed noodles with crisp julienned vegetables and smoky soy glaze.' },
+      { id: 12, name: 'Chilli Paneer', cat: 'Chinese', price: 269, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80', desc: 'Crispy paneer cubes glazed in fiery garlic-chilli sauce with bell peppers.' },
+      { id: 13, name: 'Chicken Fried Rice', cat: 'Chinese', price: 279, veg: false, popular: false, img: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80', desc: 'Fragrant jasmine rice stir-fried with chicken, spring onion and sesame.' },
+      { id: 14, name: 'Veg Manchurian', cat: 'Chinese', price: 249, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1541696490-8744a5dc0228?auto=format&fit=crop&w=800&q=80', desc: 'Crisp vegetable dumplings in savoury ginger-soy coriander gravy.' },
+      { id: 15, name: 'Loaded Nachos', cat: 'Mexican', price: 299, veg: true, popular: true, img: 'https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=800&q=80', desc: 'Tortilla chips layered with melted cheddar, jalapeños, salsa and sour cream.' },
+      { id: 16, name: 'Veg Burrito', cat: 'Mexican', price: 329, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80', desc: 'Warm tortilla packed with cilantro rice, black beans, guacamole and cheese.' },
+      { id: 17, name: 'Mexican Tacos', cat: 'Mexican', price: 279, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80', desc: 'Three crunchy shells stuffed with zesty roasted veggies, salsa and lime crema.' },
+      { id: 18, name: 'Cheese Quesadilla', cat: 'Mexican', price: 299, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1618040996337-56904b7850b9?auto=format&fit=crop&w=800&q=80', desc: 'Griddled flour tortilla oozing with Monterey Jack cheese and charred peppers.' },
+      { id: 19, name: 'Chocolate Lava Cake', cat: 'Desserts', price: 199, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80', desc: 'Warm dark chocolate cake with a molten centre served with vanilla bean gelato.' },
+      { id: 20, name: 'Strawberry Cheesecake', cat: 'Desserts', price: 229, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80', desc: 'Velvety baked cheesecake crowned with macerated strawberry compote.' },
+      { id: 21, name: 'Cold Coffee', cat: 'Beverages', price: 149, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80', desc: 'Rich espresso blended with chilled milk, chocolate drizzle and froth.' },
+      { id: 22, name: 'Mint Mojito', cat: 'Beverages', price: 129, veg: true, popular: false, img: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=800&q=80', desc: 'Fresh muddled mint leaves, lime juice and sparkling soda over crushed ice.' },
+    ];
+    let state = { cart: JSON.parse(localStorage.getItem('trp_cart') || '[]'), orders: JSON.parse(localStorage.getItem('trp_orders') || '[]'), reservations: JSON.parse(localStorage.getItem('trp_res') || '[]'), activeCat: 'All', discountRate: 0, discountFlat: 0 };
+    const categories = ['All', 'Indian', 'Italian', 'Chinese', 'Mexican', 'Desserts', 'Beverages'];
+    window.addEventListener('load', () => {
+      let pct = 0; const bar = document.getElementById('loader-bar'); const lbl = document.getElementById('loader-pct');
+      const timer = setInterval(() => { pct += 4; if (pct >= 100) { pct = 100; clearInterval(timer); setTimeout(() => document.getElementById('preloader').classList.add('done'), 250); setTimeout(() => document.getElementById('preloader').remove(), 1450); } bar.style.width = pct + '%'; lbl.textContent = pct + '%'; }, 30);
+      lucide.createIcons(); renderHomePopular(); renderCategoryTabs(); renderMenu(); renderGallery(); updateCartUI(); renderAccount(); initCharts(); initCursor(); initScrollEffects(); initRoyalTable();
+    });
+    function navigate(page) { document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active')); const t = document.getElementById('page-' + page); if (t) t.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); if (page === 'account') renderAccount(); }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+    function dishCardHTML(d) { return `<div class="royal-card rounded-sm overflow-hidden group reveal-up visible" data-cursor="ORDER"><div class="relative h-56 overflow-hidden"><img src="${d.img}" alt="${d.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" /><span class="absolute top-3 left-3 bg-obsidian/80 backdrop-blur px-2.5 py-1 text-[10px] font-montserrat tracking-widest uppercase text-champagne border border-gold/30">${d.cat}</span><span class="absolute top-3 right-3 bg-obsidian/85 p-1.5 rounded-sm"><span class="${d.veg ? 'badge-veg' : 'badge-nonveg'}"></span></span></div><div class="p-6"><div class="flex items-start justify-between gap-2 mb-2"><h3 class="font-cinzel text-lg text-ivory">${d.name}</h3><span class="font-montserrat font-semibold text-gold">₹${d.price}</span></div><p class="text-xs text-ivory/60 leading-relaxed mb-5 min-h-[36px]">${d.desc}</p><button onclick="addToCart(${d.id})" class="btn-outline-gold w-full py-2.5 text-[11px] rounded-sm">Add to Cart</button></div></div>`; }
+    function renderHomePopular() { document.getElementById('home-popular-grid').innerHTML = MENU.filter(d => d.popular).map(dishCardHTML).join(''); }
+    function renderCategoryTabs() { document.getElementById('category-tabs').innerHTML = categories.map(c => `<button onclick="state.activeCat='${c}';renderCategoryTabs();renderMenu()" class="px-4 py-2 text-[10px] font-montserrat tracking-widest uppercase rounded-sm border transition ${state.activeCat === c ? 'bg-gold text-obsidian border-gold font-semibold' : 'border-gold/25 text-champagne hover:border-gold'}">${c}</button>`).join(''); }
+    function renderMenu() { const q = (document.getElementById('menu-search').value || '').toLowerCase(); const diet = document.getElementById('menu-diet').value; const sort = document.getElementById('menu-sort').value; let items = MENU.filter(d => { if (state.activeCat !== 'All' && d.cat !== state.activeCat) return false; if (diet === 'veg' && !d.veg) return false; if (diet === 'nonveg' && d.veg) return false; if (q && !d.name.toLowerCase().includes(q) && !d.cat.toLowerCase().includes(q)) return false; return true; }); if (sort === 'low') items.sort((a, b) => a.price - b.price); if (sort === 'high') items.sort((a, b) => b.price - a.price); document.getElementById('menu-grid').innerHTML = items.length ? items.map(dishCardHTML).join('') : `<p class="col-span-full text-center text-ivory/50 py-12">No dishes match your filter.</p>`; }
+    function renderGallery() { document.getElementById('gallery-grid').innerHTML = MENU.slice(0, 9).map(d => `<div class="overflow-hidden rounded-sm border border-gold/15 group aspect-[4/3]"><img src="${d.img}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" /></div>`).join(''); }
+    function addToCart(id) { const d = MENU.find(x => x.id === id); const f = state.cart.find(i => i.id === id); if (f) f.qty++; else state.cart.push({ ...d, qty: 1 }); saveCart(); toast(`${d.name} added to order`); }
+    function changeQty(id, delta) { const i = state.cart.find(x => x.id === id); if (!i) return; i.qty += delta; if (i.qty <= 0) state.cart = state.cart.filter(x => x.id !== id); saveCart(); }
+    function saveCart() { localStorage.setItem('trp_cart', JSON.stringify(state.cart)); updateCartUI(); }
+    function toggleCart(open) { document.getElementById('cart-drawer').classList.toggle('translate-x-full', !open); document.getElementById('cart-backdrop').classList.toggle('hidden', !open); }
+    function applyCoupon() { const code = document.getElementById('coupon-input').value.trim().toUpperCase(); if (code === 'ROYAL20') { state.discountRate = 0.2; state.discountFlat = 0; toast('Coupon ROYAL20 applied (20% off)'); } else if (code === 'LUXE150') { state.discountRate = 0; state.discountFlat = 150; toast('Coupon LUXE150 applied (₹150 off)'); } else { toast('Invalid coupon code'); return; } updateCartUI(); }
+    function updateCartUI() { document.getElementById('cart-count').textContent = state.cart.reduce((s, i) => s + i.qty, 0); const box = document.getElementById('cart-items'); box.innerHTML = state.cart.length ? state.cart.map(i => `<div class="flex gap-3 items-center bg-obsidian/70 p-3 rounded-sm border border-gold/15"><img src="${i.img}" class="w-16 h-16 object-cover rounded-sm" /><div class="flex-1"><div class="font-cinzel text-sm text-ivory">${i.name}</div><div class="text-xs text-gold">₹${i.price} × ${i.qty}</div></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 border border-gold/30 text-ivory rounded-sm">-</button><span class="text-xs">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 border border-gold/30 text-ivory rounded-sm">+</button></div></div>`).join('') : `<div class="text-center text-ivory/45 py-16 text-sm">Your royal platter is empty.</div>`; const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0); const disc = Math.min(sub, Math.round(sub * state.discountRate + state.discountFlat)); const tax = Math.round((sub - disc) * 0.05); document.getElementById('cart-subtotal').textContent = `₹${sub}`; document.getElementById('cart-discount').textContent = `-₹${disc}`; document.getElementById('cart-tax').textContent = `₹${tax}`; document.getElementById('cart-total').textContent = `₹${sub - disc + tax}`; }
+    function simulatedCheckout() { if (!state.cart.length) { toast('Add dishes to checkout'); return; } const id = 'TRP-' + Math.floor(100000 + Math.random() * 900000); state.orders.unshift({ id, total: document.getElementById('cart-total').textContent, items: state.cart.length, status: 'Confirmed (Demo Razorpay)', date: new Date().toLocaleDateString() }); localStorage.setItem('trp_orders', JSON.stringify(state.orders)); state.cart = []; saveCart(); toggleCart(false); toast(`Order ${id} confirmed! (Test Payment)`); navigate('account'); }
+    function submitReservation(e) { e.preventDefault(); const f = new FormData(e.target); const ref = 'TRP-RES-' + Math.floor(1000 + Math.random() * 9000); state.reservations.unshift({ ref, name: f.get('name'), date: f.get('date'), time: f.get('time'), guests: f.get('guests'), seating: f.get('seating'), status: 'Confirmed' }); localStorage.setItem('trp_res', JSON.stringify(state.reservations)); e.target.reset(); toast(`Table reserved! Ref: ${ref}`); navigate('account'); }
+    function renderAccount() { document.getElementById('account-orders').innerHTML = state.orders.length ? state.orders.map(o => `<div class="p-3 bg-obsidian/70 border border-gold/15 rounded-sm flex justify-between"><div><div class="font-cinzel text-champagne">${o.id}</div><div class="text-xs text-ivory/50">${o.date} • ${o.items} items</div></div><div class="text-right"><div class="text-gold font-semibold">${o.total}</div><div class="text-[10px] text-green-400">${o.status}</div></div></div>`).join('') : 'No orders yet.'; document.getElementById('account-reservations').innerHTML = state.reservations.length ? state.reservations.map(r => `<div class="p-3 bg-obsidian/70 border border-gold/15 rounded-sm flex justify-between"><div><div class="font-cinzel text-champagne">${r.ref}</div><div class="text-xs text-ivory/50">${r.date} at ${r.time} • ${r.guests}</div></div><div class="text-[10px] text-green-400 uppercase self-center">${r.status}</div></div>`).join('') : 'No reservations yet.'; }
+    function copyCoupon(c) { navigator.clipboard.writeText(c); toast(`Copied ${c}`); }
+    function subscribeNewsletter(e) { e.preventDefault(); e.target.reset(); toast('Subscribed to The Royal Plate Inner Circle!'); }
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 2600); }
+    function initCursor() { const dot = document.getElementById('cursor-dot'), ring = document.getElementById('cursor-ring'), lbl = document.getElementById('cursor-label'); if (!dot || !ring) return; let mx = 0, my = 0, rx = 0, ry = 0; window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx + 'px'; dot.style.top = my + 'px'; }); (function loop() { rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(loop); })(); document.addEventListener('mouseover', e => { const el = e.target.closest('[data-cursor]'); if (el) { ring.classList.add('active'); lbl.textContent = el.dataset.cursor; } else ring.classList.remove('active'); }); }
+    function initRoyalTable() {
+      const table = document.getElementById('royal-table-showcase');
+      if (!table) return;
+      const courses = Array.from(table.querySelectorAll('.table-course'));
+      let rotation = -12;
+      let targetRotation = rotation;
+      let dragging = false;
+      let pointerStart = 0;
+      let rotationStart = 0;
+      let lastFrame = performance.now();
+      let activeCourse = -1;
+      let idleUntil = Date.now() + 2500;
+
+      const positionCourses = () => {
+        table.style.setProperty('--orbit-radius', `${table.clientWidth * 0.35}px`);
+      };
+      courses.forEach((course, index) => course.style.setProperty('--course-angle', `${index * 60}deg`));
+
+      const animate = now => {
+        const elapsed = Math.min(now - lastFrame, 50);
+        lastFrame = now;
+        if (!dragging && Date.now() > idleUntil) targetRotation += elapsed * 0.004;
+        rotation += (targetRotation - rotation) * (1 - Math.exp(-elapsed / 90));
+        table.style.setProperty('--table-rotation', `${rotation}deg`);
+
+        const nextActiveCourse = ((Math.round((8.5 - rotation) / 60) % courses.length) + courses.length) % courses.length;
+        if (nextActiveCourse !== activeCourse) {
+          courses.forEach((course, index) => course.classList.toggle('active', index === nextActiveCourse));
+          activeCourse = nextActiveCourse;
+        }
+        requestAnimationFrame(animate);
+      };
+
+      table.addEventListener('pointerdown', event => {
+        dragging = true;
+        pointerStart = event.clientX;
+        rotationStart = targetRotation;
+        idleUntil = Date.now() + 5000;
+        table.classList.add('dragging');
+        table.setPointerCapture(event.pointerId);
+      });
+      table.addEventListener('pointermove', event => {
+        if (!dragging) return;
+        const delta = event.clientX - pointerStart;
+        targetRotation = rotationStart + delta * 0.28;
+      });
+      const endDrag = event => {
+        if (!dragging) return;
+        dragging = false;
+        table.classList.remove('dragging');
+        idleUntil = Date.now() + 3500;
+        if (table.hasPointerCapture && table.hasPointerCapture(event.pointerId)) table.releasePointerCapture(event.pointerId);
+      };
+      table.addEventListener('pointerup', endDrag);
+      table.addEventListener('pointercancel', endDrag);
+      window.addEventListener('resize', positionCourses);
+      positionCourses();
+      requestAnimationFrame(animate);
+    }
+    function initScrollEffects() { window.addEventListener('scroll', () => { const s = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight; document.getElementById('scroll-progress').style.width = (s / (max || 1) * 100) + '%'; const h = document.getElementById('hero-bg'); if (h && s < 900) h.style.transform = `scale(1.06) translateY(${s * 0.18}px)`; }); const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }), { threshold: 0.12 }); document.querySelectorAll('.reveal-up').forEach(el => io.observe(el)); }
+    function initCharts() { const r = document.getElementById('revenueChart'); if (r) new Chart(r, { type: 'line', data: { labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], datasets: [{ label: 'Revenue (₹)', data: [92000, 108000, 115000, 129000, 134000, 142800], borderColor: '#C6A15B', backgroundColor: 'rgba(198,161,91,0.12)', fill: true, tension: 0.4 }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#E8D9B8' } }, y: { ticks: { color: '#E8D9B8' } } } } }); const c = document.getElementById('cuisineChart'); if (c) new Chart(c, { type: 'doughnut', data: { labels: ['Indian', 'Italian', 'Chinese', 'Mexican', 'Desserts/Bev'], datasets: [{ data: [38, 22, 16, 14, 10], backgroundColor: ['#C6A15B', '#E8D9B8', '#8c6d33', '#4b3b1e', '#2e2618'], borderWidth: 0 }] }, options: { plugins: { legend: { labels: { color: '#E8D9B8' } } } } }); }
+  </script>
+</body>
+</html>
