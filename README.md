@@ -1,10 +1,10 @@
-# THE ROYAL PLATE — Full-Stack Restaurant Website
+# THE ROYAL PLATE — Restaurant Website Portfolio
 
-Tagline: **"Where Taste Meets Luxury."**
-Location: Ahmedabad, Gujarat, India (Portfolio Demo Brand)
+The GitHub Pages homepage is a portfolio showcase for **The Royal Plate**, a fine-dining restaurant demo brand in Ahmedabad, Gujarat. Open [`restaurant.html`](restaurant.html) to explore the full restaurant website.
 
 ## Folder Structure
-- `index.html` — Complete standalone frontend with Palazzo-style animations, 22 dishes, menu filtering, cart drawer, simulated Razorpay checkout, table reservations, customer account, and Admin Dashboard.
+- `index.html` — Responsive portfolio homepage describing the project and linking to the restaurant demo.
+- `restaurant.html` — Complete standalone frontend with Palazzo-style animations, 22 dishes, menu filtering, cart drawer, simulated Razorpay checkout, table reservations, customer account, and Admin Dashboard.
 - `package.json` — Node.js/Express & Prisma dependencies.
 - `.env.example` — Environment variables template (rename to `.env`).
 - `prisma/schema.prisma` — PostgreSQL schema (14 entities).
@@ -13,7 +13,7 @@ Location: Ahmedabad, Gujarat, India (Portfolio Demo Brand)
 
 ## Quick Start
 ### 1. Frontend Only
-Open `index.html` directly in any web browser — no build step needed.
+Open `index.html` for the portfolio or `restaurant.html` for the restaurant experience in any web browser — no build step needed.
 
 ### 2. Backend & Database
 ```bash
